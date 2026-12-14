@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>LoGround</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<!-- liquid glass lens: bends what is behind a glass surface (backdrop-filter url(), Chromium/WebView2) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="7" result="n"/>
+    <feGaussianBlur in="n" stdDeviation="3" result="m"/>
+    <feDisplacementMap in="SourceGraphic" in2="m" scale="38" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+<div class="bg" aria-hidden="true">
+  <i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i><i class="orb o4"></i>
+  <i class="streak s1"></i><i class="streak s2"></i><i class="streak s3"></i>
+</div>
+
+<header>
+  <img id="logo" alt="LoGround">
+  <span class="muted">Hapus latar belakang dengan mudah</span>
+</header>
+
+<main>
+  <nav class="glass nav seg"><span class="lens" aria-hidden="true"></span>
+    <button class="btn nav-btn on" data-page="home"><span class="ic">&#xE80F;</span>Home</button>
+    <button class="btn nav-btn" data-page="saved"><span class="ic">&#xE7B8;</span>Saved Objects</button>
+    <button class="btn nav-btn" data-page="settings"><span class="ic">&#xE713;</span>Settings</button>
+  </nav>
+
+  <section id="home" class="page">
+    <div class="center">
+      <div class="glass panel">
+        <h2><span class="ic">&#xE8B7;</span>Quick Access Folder</h2>
+        <div class="row">
+          <div id="chips" class="chips"></div>
+          <button class="btn chip sq" id="addFolder" title="Tambah folder ke Quick Access" aria-label="Tambah folder ke Quick Access"><span class="ic">&#xE710;</span></button>
+          <span class="grow"></span>
+          <button class="btn outline" id="pickFolder" title="Buka gambar dari folder lain"><span class="ic">&#xE838;</span>Pilih Folder...</button>
+        </div>
+      </div>
+
+      <div class="glass editor">
+        <div class="toolbar">
+          <div class="side">
+            <label id="brushBox" class="brush"><span class="muted">Ukuran kuas</span>
+              <input type="range" id="brush" min="4" max="200" value="40"></label>
+          </div>
+          <div class="tools seg"><span class="lens" aria-hidden="true"></span>
+            <button class="btn tool" data-tool="select" title="Select Object (V)"><span class="ic">&#xEF20;</span>Select Object</button>
+            <button class="btn tool" data-tool="paint" title="Brush Select (B)"><span class="ic">&#xE7E6;</span>Brush Select</button>
+            <button class="btn tool" data-tool="erase" title="Erase (E)"><span class="ic">&#xE75C;</span>Erase</button>
+            <button class="btn tool" data-tool="restore" title="Restore (R)"><span class="ic">&#xE771;</span>Restore</button>
+          </div>
+          <div class="side end">
+            <button class="btn tool sq" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><span class="ic">&#xE7A7;</span></button>
+            <button class="btn tool sq" id="redo" title="Redo (Ctrl+Y)" aria-label="Redo"><span class="ic">&#xE7A6;</span></button>
+          </div>
+        </div>
+        <div class="view" id="view">
+          <div class="empty" id="empty">Seret gambar ke sini, atau klik folder di Quick Access Folder</div>
+          <div id="stage" hidden><canvas id="img"></canvas></div>
+          <canvas id="ui"></canvas>
+        </div>
+      </div>
+
+      <div class="bottom">
+        <div class="glass sub zoom">
+          <button class="btn ghost sq" id="zoomOut" title="Zoom out (-)" aria-label="Zoom out"><span class="ic">&#xE71F;</span></button>
+          <button class="btn ghost" id="zoomLabel" title="Pilih zoom">100%&nbsp;&nbsp;▾</button>
+          <button class="btn ghost sq" id="zoomIn" title="Zoom in (+)" aria-label="Zoom in"><span class="ic">&#xE8A3;</span></button>
+        </div>
+        <div id="status" class="status muted" role="status" aria-live="polite"></div>
+        <button class="btn secondary danger" id="delete" title="Delete"><span class="ic">&#xE74D;</span>Hapus Object Terpilih</button>
+        <button class="btn primary" id="saveSel" title="Simpan sebagai PNG transparan ke Saved Objects (Ctrl+S)"><span class="ic">&#xE896;</span>Simpan Object Terpilih</button>
+      </div>
+    </div>
+
+    <aside class="right">
+      <div class="glass panel">
+        <h2><span class="ic">&#xE7B8;</span>Saved Objects <span class="badge" id="count">0</span><span class="grow"></span>
+          <button class="btn link" data-page="saved">Lihat Semua →</button></h2>
+        <div class="thumbs" id="thumbs"></div>
+      </div>
+      <div class="glass panel actions">
+        <h2><span class="ic">&#xE945;</span>Quick Actions</h2>
+        <button class="btn action" id="auto" title="Deteksi objek utama dan hapus latarnya"><span class="ic">&#xE8C6;</span>Hapus Background Otomatis</button>
+        <button class="btn action" id="openProject" title="Buka folder aktif di Explorer"><span class="ic">&#xE838;</span>Buka Folder Project</button>
+        <button class="btn action" id="saveAs" title="Pilih folder dan nama file untuk hasil edit (PNG transparan) (Ctrl+Shift+S)"><span class="ic">&#xE74E;</span>Simpan Sebagai...</button>
+        <button class="btn action danger" id="reset" title="Kembalikan gambar seperti semula (bisa di-undo)"><span class="ic">&#xE74D;</span>Hapus Semua Edit</button>
+      </div>
+      <div class="glass panel sub tips" id="tips">
+        <span class="ic big">&#xE946;</span>
+        <p><b>Tips:</b><br>Klik objek atau seret kotak di sekitarnya untuk memilih, atau cat objeknya dengan Brush Select (B).
+          Bisa banyak objek sekaligus; klik objek yang sudah merah untuk membatalkan. Scroll untuk zoom.
+          Klik kanan + seret (atau tahan Spasi) untuk memindah gambar.</p>
+        <button class="btn close sq" id="closeTips" title="Tutup" aria-label="Tutup tips"><span class="ic">&#xE8BB;</span></button>
+      </div>
+    </aside>
+  </section>
+
+  <section id="saved" class="page" hidden>
+    <div class="glass panel fill">
+      <h2><span class="ic">&#xE7B8;</span>Saved Objects<span class="grow"></span>
+        <button class="btn outline" id="revealSaved"><span class="ic">&#xE838;</span>Buka Folder</button></h2>
+      <p class="muted">Klik objek untuk membukanya di editor.</p>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section id="settings" class="page" hidden>
+    <div class="glass panel fill">
+      <h2><span class="ic">&#xE713;</span>Settings</h2>
+      <h3>Folder penyimpanan Saved Objects</h3>
+      <div class="row"><span class="muted grow" id="saveDir"></span>
+        <button class="btn outline" id="changeDir"><span class="ic">&#xE838;</span>Ganti...</button></div>
+      <h3>Hapus Object Terpilih</h3>
+      <label class="check"><input type="checkbox" id="fill"><span class="box"></span>
+        Isi bekas objek dengan warna sekitarnya (bukan transparan)</label>
+    </div>
+  </section>
+</main>
+
+<div id="menu" class="menu" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
