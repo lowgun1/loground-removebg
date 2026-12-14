@@ -1,6 +1,6 @@
 # LoGround
 
-LoGround – web app hapus background gambar dengan UI liquid glass ala Apple.
+LoGround – web app hapus background gambar dengan UI liquid glass.
 
 ![LoGround](screenshots/liquid_glass.png)
 
